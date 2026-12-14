@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-flavor="matcha" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Página não encontrada | Starbucks At Home</title>
+
+    <!-- Aplica o tema salvo (ou o do sistema) antes da primeira pintura -->
+    <script>
+      try {
+        var systemTheme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.dataset.theme =
+          localStorage.getItem("starbucks-at-home-theme") || systemTheme;
+      } catch (error) {
+        // Sem acesso ao armazenamento: permanece o tema claro padrão.
+      }
+    </script>
+
+    <!-- Caminhos absolutos: o GitHub Pages serve esta página em qualquer URL inexistente -->
+    <link rel="icon" href="/starbucks-at-home/img/logo.png" />
+    <link rel="stylesheet" href="/starbucks-at-home/css/styles.css" />
+  </head>
+
+  <body>
+    <main class="section">
+      <div class="container">
+        <h1>Página não encontrada</h1>
+        <p class="lead">O endereço não existe ou foi movido.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="/starbucks-at-home/">Voltar ao início</a>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

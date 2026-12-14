@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-flavor="matcha" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Starbucks At Home | Uma pausa com mais sabor</title>
+    <meta
+      name="description"
+      content="Projeto de estudo: página com os sabores Matcha, Sakura e Unicorn da linha Starbucks At Home, com cor por sabor e modo claro e escuro."
+    />
+    <meta name="author" content="Paula Oliveira" />
+    <meta name="theme-color" content="#f6faf6" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="canonical" href="https://paulapsox.github.io/starbucks-at-home/" />
+    <link rel="icon" type="image/png" href="img/logo.png" />
+
+    <!-- Open Graph e Twitter -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Starbucks At Home" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:url" content="https://paulapsox.github.io/starbucks-at-home/" />
+    <meta property="og:title" content="Starbucks At Home" />
+    <meta property="og:description" content="It's not just coffee. It's Starbucks. Escolha seu favorito." />
+    <meta property="og:image" content="https://paulapsox.github.io/starbucks-at-home/img/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="It's not just coffee. It's Starbucks. Frappuccino de matcha ao lado do título."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Aplica tema e sabor antes da primeira pintura, evitando o flash do tema errado -->
+    <script>
+      try {
+        var root = document.documentElement;
+        var flavorFromHash = location.hash.slice(1);
+        var systemTheme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+
+        root.dataset.theme = localStorage.getItem("starbucks-at-home-theme") || systemTheme;
+
+        if (/^(matcha|sakura|unicorn)$/.test(flavorFromHash)) {
+          root.dataset.flavor = flavorFromHash;
+
+          // Esconde o copo até a imagem do sabor carregar (js/main.js remove a classe).
+          // O timeout é uma garantia caso a imagem nunca carregue.
+          if (flavorFromHash !== "matcha") {
+            root.classList.add("flavor-pending");
+            setTimeout(function () {
+              root.classList.remove("flavor-pending");
+            }, 2500);
+          }
+        }
+
+        // Pré-carrega as fontes. Só em http(s): em file:// o preload falha.
+        if (/^https?:$/.test(location.protocol)) {
+          ["bricolage-grotesque", "dm-sans"].forEach(function (font) {
+            var link = document.createElement("link");
+            link.rel = "preload";
+            link.as = "font";
+            link.type = "font/woff2";
+            link.crossOrigin = "";
+            link.href = "fonts/" + font + "-latin.woff2";
+            document.head.appendChild(link);
+          });
+        }
+      } catch (error) {
+        // Sem acesso ao armazenamento: js/main.js aplica o tema pela preferência do sistema.
+      }
+    </script>
+
+    <link rel="stylesheet" href="css/styles.css" />
+    <noscript>
+      <!-- Sem JavaScript o seletor não funciona; os sabores continuam visíveis nos cards. -->
+      <style>
+        .pick-title,
+        .picks {
+          display: none;
+        }
+      </style>
+    </noscript>
+  </head>
+
+  <body>
+    <!-- Sprite de ícones, reutilizados com <use href="#i-nome"> -->
+    <svg class="icon-sprite" aria-hidden="true">
+      <symbol id="i-home" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M12 3 2 12h3v8h5v-6h4v6h5v-8h3z" />
+      </symbol>
+      <symbol id="i-cup" viewBox="0 0 24 24">
+        <path
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linejoin="round"
+          d="M5 8h12v8a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM17 10h2a2 2 0 0 1 0 5h-2M9 3v2m4-2v2"
+        />
+      </symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24">
+        <path
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linejoin="round"
+          d="M12 20S3 14.5 3 8.8A4.8 4.8 0 0 1 12 6.5a4.8 4.8 0 0 1 9 2.3C21 14.5 12 20 12 20Z"
+        />
+      </symbol>
+      <symbol id="i-chev" viewBox="0 0 24 24">
+        <path
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          d="m9 5 7 7-7 7"
+        />
+      </symbol>
+      <symbol id="i-up" viewBox="0 0 24 24">
+        <path
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          d="M12 19V5m-6 6 6-6 6 6"
+        />
+      </symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19" />
+        </g>
+      </symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" />
+      </symbol>
+      <symbol id="i-github" viewBox="0 0 24 24">
+        <path
+          fill="currentColor"
+          d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.2-3.4-1.2-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.7.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.7 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10 10 0 0 0 12 2Z"
+        />
+      </symbol>
+      <symbol id="i-linkedin" viewBox="0 0 24 24">
+        <path
+          fill="currentColor"
+          d="M20 2H4a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2ZM8 19H5V10h3Zm-1.5-10.2a1.8 1.8 0 1 1 0-3.6 1.8 1.8 0 0 1 0 3.6ZM19 19h-3v-4.5c0-1.2-.5-1.8-1.4-1.8-1 0-1.6.7-1.6 1.8V19h-3V10h3v1.2c.4-.7 1.3-1.4 2.6-1.4 2 0 3.4 1.2 3.4 3.8Z"
+        />
+      </symbol>
+      <symbol id="i-leaf" viewBox="0 0 100 60">
+        <path d="M2 58C10 20 50-4 98 4c-4 40-40 62-96 54Z" fill="currentColor" />
+        <path
+          d="M4 56C34 36 62 20 94 8"
+          stroke="#fff"
+          stroke-opacity=".35"
+          stroke-width="2"
+          fill="none"
+        />
+      </symbol>
+    </svg>
+
+    <a class="skip-link" href="#inicio">Ir para o conteúdo</a>
+    <!-- Região de anúncios para leitores de tela (troca de tema e de sabor) -->
+    <p class="sr-only" id="live" role="status" aria-live="polite"></p>
+
+    <header class="header">
+      <div class="container header-inner">
+        <a class="brand" href="#inicio" aria-label="Starbucks At Home, início">
+          <img src="img/logo.png" alt="" width="52" height="52" />
+          <span>Starbucks <span>At Home</span></span>
+        </a>
+
+        <nav class="nav" aria-label="Principal">
+          <a href="#inicio" class="active" aria-current="location">
+            <svg class="ico" aria-hidden="true"><use href="#i-home" /></svg>Início
+          </a>
+          <a href="#sabores">
+            <svg class="ico" aria-hidden="true"><use href="#i-cup" /></svg>Sabores
+          </a>
+        </nav>
+
+        <button
+          class="theme-toggle"
+          id="theme-toggle"
+          type="button"
+          aria-pressed="false"
+          aria-label="Modo escuro"
+          data-tip="Mudar para modo escuro"
+        >
+          <span class="t-opt t-sun"><svg class="ico" aria-hidden="true"><use href="#i-sun" /></svg></span>
+          <span class="t-opt t-moon"><svg class="ico" aria-hidden="true"><use href="#i-moon" /></svg></span>
+        </button>
+      </div>
+      <div class="progress" aria-hidden="true"></div>
+    </header>
+
+    <main>
+      <!-- Hero: apresentação e seletor de sabor -->
+      <section class="hero" id="inicio" aria-labelledby="titulo">
+        <svg class="deco leaf-a" aria-hidden="true"><use href="#i-leaf" /></svg>
+        <svg class="deco leaf-b" aria-hidden="true"><use href="#i-leaf" /></svg>
+
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <p class="badge">
+              <svg class="ico" aria-hidden="true"><use href="#i-cup" /></svg>Uma pausa com mais sabor
+            </p>
+            <h1 id="titulo" lang="en">It's not just coffee.<br />It's <span>Starbucks.</span></h1>
+            <p class="lead">Descubra os sabores Matcha, Sakura e Unicorn da linha At Home.</p>
+
+            <ul class="features">
+              <li>
+                <svg class="ico" aria-hidden="true"><use href="#i-cup" /></svg>
+                <span>Três<br />sabores</span>
+              </li>
+              <li>
+                <svg class="ico" aria-hidden="true"><use href="#i-heart" /></svg>
+                <span>Cor por<br />sabor</span>
+              </li>
+              <li>
+                <svg class="ico" aria-hidden="true"><use href="#i-sun" /></svg>
+                <span>Claro e<br />escuro</span>
+              </li>
+            </ul>
+
+            <div class="actions">
+              <a class="btn btn-primary" href="#sabores">
+                <svg class="ico" aria-hidden="true"><use href="#i-cup" /></svg>
+                Conhecer os sabores
+                <svg class="ico sm" aria-hidden="true"><use href="#i-chev" /></svg>
+              </a>
+            </div>
+          </div>
+
+          <div class="stage">
+            <svg class="splash" viewBox="0 0 600 500" aria-hidden="true">
+              <path
+                fill="currentColor"
+                d="M20 330c60-90 150-60 200-130 30-40 10-90 60-110 20 70 90 60 120 120 20 40 90 10 140-30-10 90-60 170-160 200-100 30-290 70-360-50Z"
+              />
+            </svg>
+            <img
+              id="cup"
+              class="cup"
+              src="img/copo-matcha-640.webp"
+              srcset="
+                img/copo-matcha-360.webp 360w,
+                img/copo-matcha-480.webp 480w,
+                img/copo-matcha-640.webp 640w
+              "
+              sizes="(max-width: 900px) min(35vw, 165px), 345px"
+              alt="Frappuccino de matcha com chantilly e calda verde"
+              width="640"
+              height="900"
+              fetchpriority="high"
+              decoding="async"
+            />
+            <p class="cup-name" id="cup-name">Matcha Frappuccino</p>
+            <svg class="deco leaf-c" aria-hidden="true"><use href="#i-leaf" /></svg>
+            <svg class="deco leaf-d" aria-hidden="true"><use href="#i-leaf" /></svg>
+          </div>
+        </div>
+
+        <div class="container">
+          <h2 class="pick-title"><span>Escolha seu favorito</span></h2>
+          <div class="picks" role="radiogroup" aria-label="Escolha seu sabor favorito">
+            <button
+              type="button"
+              class="pick"
+              role="radio"
+              aria-checked="true"
+              tabindex="0"
+              data-flavor="matcha"
+              data-name="Matcha Frappuccino"
+            >
+              <img src="img/copo-matcha-mini.webp" alt="" width="140" height="200" />
+              <strong>Matcha</strong>
+            </button>
+            <button
+              type="button"
+              class="pick"
+              role="radio"
+              aria-checked="false"
+              tabindex="-1"
+              data-flavor="sakura"
+              data-name="Sakura Frappuccino"
+            >
+              <img src="img/copo-sakura-mini.webp" alt="" width="140" height="200" />
+              <strong>Sakura</strong>
+            </button>
+            <button
+              type="button"
+              class="pick"
+              role="radio"
+              aria-checked="false"
+              tabindex="-1"
+              data-flavor="unicorn"
+              data-name="Unicorn Frappuccino"
+            >
+              <img src="img/copo-unicorn-mini.webp" alt="" width="140" height="200" />
+              <strong>Unicorn</strong>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sabores: o conteúdo fica no HTML para funcionar sem JavaScript -->
+      <section class="section" id="sabores" aria-labelledby="t-sabores">
+        <div class="container">
+          <header class="section-head">
+            <h2 class="section-title" id="t-sabores">Três sabores, um só ritual</h2>
+            <p>Conheça cada sabor e veja os detalhes no site oficial.</p>
+          </header>
+
+          <div class="cards">
+            <article class="card" data-tone="matcha">
+              <img
+                src="img/copo-matcha-640.webp"
+                srcset="
+                  img/copo-matcha-360.webp 360w,
+                  img/copo-matcha-480.webp 480w,
+                  img/copo-matcha-640.webp 640w
+                "
+                sizes="(max-width: 600px) 135px, 165px"
+                alt="Frappuccino de matcha com chantilly e calda verde"
+                width="640"
+                height="900"
+                loading="lazy"
+                decoding="async"
+              />
+              <h3>Matcha</h3>
+              <p>Chá verde matcha com chantilly cremoso e cobertura de calda de matcha.</p>
+            </article>
+
+            <article class="card" data-tone="sakura">
+              <img
+                src="img/copo-sakura-640.webp"
+                srcset="
+                  img/copo-sakura-360.webp 360w,
+                  img/copo-sakura-480.webp 480w,
+                  img/copo-sakura-640.webp 640w
+                "
+                sizes="(max-width: 600px) 135px, 165px"
+                alt="Frappuccino rosa com chantilly e pétalas de sakura"
+                width="640"
+                height="900"
+                loading="lazy"
+                decoding="async"
+              />
+              <h3>Sakura</h3>
+              <p>
+                Bebida gelada e cremosa com chantilly rosado e pétalas inspiradas na flor de
+                cerejeira.
+              </p>
+            </article>
+
+            <article class="card" data-tone="unicorn">
+              <img
+                src="img/copo-unicorn-640.webp"
+                srcset="
+                  img/copo-unicorn-360.webp 360w,
+                  img/copo-unicorn-480.webp 480w,
+                  img/copo-unicorn-640.webp 640w
+                "
+                sizes="(max-width: 600px) 135px, 165px"
+                alt="Frappuccino colorido em tons de rosa e roxo com chantilly"
+                width="640"
+                height="900"
+                loading="lazy"
+                decoding="async"
+              />
+              <h3>Unicorn</h3>
+              <p>
+                Colorido e divertido, com chantilly, calda azul e camadas em tons de rosa e roxo.
+              </p>
+            </article>
+          </div>
+
+          <div class="actions actions-center">
+            <a
+              class="btn btn-primary"
+              href="https://www.starbucks.com.br/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Ver no site oficial
+              <svg class="ico sm" aria-hidden="true"><use href="#i-chev" /></svg>
+              <span class="sr-only"> (abre em nova aba)</span>
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <a class="to-top" href="#inicio" aria-label="Voltar ao topo">
+      <svg class="ico" aria-hidden="true"><use href="#i-up" /></svg>
+    </a>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <a class="brand brand-sm" href="#inicio">
+          <img src="img/logo.png" alt="" width="52" height="52" />
+          <span>Starbucks <span>At Home</span></span>
+        </a>
+
+        <ul class="footer-links">
+          <li>
+            <a href="https://github.com/paulaPSOx" target="_blank" rel="noopener noreferrer">
+              <svg class="ico" aria-hidden="true"><use href="#i-github" /></svg>
+              Código
+              <span class="sr-only"> (abre em nova aba)</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://linkedin.com/in/oliveiraspaula" target="_blank" rel="noopener noreferrer">
+              <svg class="ico" aria-hidden="true"><use href="#i-linkedin" /></svg>
+              LinkedIn
+              <span class="sr-only"> (abre em nova aba)</span>
+            </a>
+          </li>
+        </ul>
+
+        <p class="note">
+          Projeto de estudo, sem vínculo com a Starbucks. Feito por Paula Oliveira
+          <span aria-hidden="true">💜</span>
+        </p>
+      </div>
+    </footer>
+
+    <script src="js/main.js" defer></script>
+  </body>
+</html>
